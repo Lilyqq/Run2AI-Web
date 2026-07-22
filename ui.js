@@ -37,8 +37,10 @@ function showSubjectiveInput() {
     const panel = document.createElement("div");
     panel.id = "run2ai-panel";
 
+    panel.classList.add("run2ai-subjective-panel");
+
     const title = document.createElement("h2");
-    title.textContent = "主觀感受";
+    title.textContent = "🏃‍♂️Run2AI🤖";
 
     const description = document.createElement("p");
     description.textContent =
@@ -49,24 +51,40 @@ function showSubjectiveInput() {
     // ---------------------------------
 
     const rpeLabel = document.createElement("label");
-    rpeLabel.htmlFor = "run2ai-rpe";
     rpeLabel.textContent = "RPE（1–10）";
 
-    const rpeSelect = document.createElement("select");
-    rpeSelect.id = "run2ai-rpe";
+    const rpeHint = document.createElement("p");
+    rpeHint.textContent =
+    "1 = 輕鬆　10 = 極限";
+    rpeHint.className = "run2ai-rpe-hint";
 
-    const emptyOption = document.createElement("option");
-    emptyOption.value = "";
-    emptyOption.textContent = "請選擇";
-    rpeSelect.appendChild(emptyOption);
+    const rpeScale = document.createElement("div");
+    rpeScale.id = "run2ai-rpe-scale";
+
+    let selectedRpe = null;
 
     for (let value = 1; value <= 10; value += 1) {
-      const option = document.createElement("option");
+    const rpeButton = document.createElement("button");
 
-      option.value = String(value);
-      option.textContent = String(value);
+    rpeButton.type = "button";
+    rpeButton.className = "run2ai-rpe-button";
+    rpeButton.textContent = String(value);
+    rpeButton.dataset.value = String(value);
 
-      rpeSelect.appendChild(option);
+    rpeButton.addEventListener("click", () => {
+        selectedRpe = value;
+
+        rpeScale
+        .querySelectorAll(".run2ai-rpe-button")
+        .forEach(button => {
+            button.classList.remove("is-selected");
+        });
+
+        rpeButton.classList.add("is-selected");
+        validationMessage.hidden = true;
+    });
+
+    rpeScale.appendChild(rpeButton);
     }
 
     // ---------------------------------
@@ -139,14 +157,13 @@ function showSubjectiveInput() {
     });
 
     submitButton.addEventListener("click", () => {
-      const rpeText = rpeSelect.value;
       const feeling = feelingInput.value.trim();
 
       /*
        * 允許其中一項留空，但若兩項都沒有填，
        * 引導使用者直接使用「跳過」。
        */
-      if (!rpeText && !feeling) {
+      if (selectedRpe === null && !feeling) {
         validationMessage.textContent =
           "尚未填寫內容；若不想填寫，請按「跳過」。";
 
@@ -154,15 +171,10 @@ function showSubjectiveInput() {
         return;
       }
 
-      const rpe =
-        rpeText === ""
-          ? null
-          : Number(rpeText);
-
       overlay.remove();
 
       resolve({
-        rpe,
+        rpe: selectedRpe,
         feeling,
         skipped: false
       });
@@ -177,7 +189,8 @@ function showSubjectiveInput() {
       title,
       description,
       rpeLabel,
-      rpeSelect,
+      rpeHint,
+      rpeScale,
       feelingLabel,
       feelingInput,
       validationMessage,
@@ -187,7 +200,6 @@ function showSubjectiveInput() {
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
 
-    rpeSelect.focus();
   });
 }
 
@@ -324,7 +336,7 @@ function createRun2AIButton() {
 
   button.id = "run2ai-button";
   button.type = "button";
-  button.textContent = "產生 AI 報告";
+  button.textContent = "建立訓練摘要";
 
   button.addEventListener("click", async () => {
     try {
@@ -383,7 +395,7 @@ function createRun2AIButton() {
       showRun2AIError(error);
     } finally {
       button.disabled = false;
-      button.textContent = "產生 AI 報告";
+      button.textContent = "建立訓練摘要";
     }
   });
 
