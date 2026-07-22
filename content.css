@@ -1,0 +1,112 @@
+#run2ai-button {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483647;
+
+  padding: 12px 18px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: #1976d2;
+  color: white;
+
+  font-size: 16px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+#run2ai-button:hover {
+  background: #1565c0;
+}
+
+#run2ai-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(0, 0, 0, 0.55);
+}
+
+#run2ai-panel {
+  width: min(700px, 90vw);
+  height: min(650px, 80vh);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  box-sizing: border-box;
+
+  padding: 20px;
+
+  border-radius: 16px;
+
+  background: white;
+  color: #111827;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+#run2ai-panel h2 {
+  margin: 0;
+
+  font-size: 22px;
+}
+
+#run2ai-preview {
+  width: 100%;
+  flex: 1;
+
+  box-sizing: border-box;
+
+  padding: 14px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+
+  resize: none;
+
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#run2ai-button-area {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+#run2ai-copy-button,
+#run2ai-close-button {
+  padding: 10px 16px;
+
+  border: none;
+  border-radius: 8px;
+
+  font-size: 15px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+#run2ai-copy-button {
+  background: #1976d2;
+  color: white;
+}
+
+#run2ai-close-button {
+  background: #e5e7eb;
+  color: #111827;
+}

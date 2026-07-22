@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Run2AI",
+  "version": "0.1.0",
+  "description": "將 Garmin Connect 活動整理成 AI 可讀的 Markdown 報告。",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://connect.garmin.com/*"
+      ],
+      "js": [
+        "utils.js",
+        "page-data.js",
+        "garmin-api.js",
+        "parser.js",
+        "markdown.js",
+        "main.js",
+        "ui.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

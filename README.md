@@ -1,14 +1,18 @@
-# Run2AI-Web
+# Run2AI
 
-## Current Progress
+Generate AI-ready Markdown reports directly from Garmin Connect.
 
-- [x] Garmin Activity API
-- [x] Garmin Lap API
-- [ ] Weather API
-- [ ] Recovery API
-- [ ] Metrics
-- [ ] Clipboard
+## Features
 
-## Project Structure
+- One-click report generation
+- Garmin Activity / Laps / Weather / Recovery
+- AI-ready Markdown
+- Chrome Extension
 
-run2ai.js
+## Roadmap
+
+- [x] Chrome Extension MVP
+- [ ] Dashboard
+- [ ] AI Summary
+- [ ] Multi-language
+- [ ] Export JSON
