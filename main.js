@@ -1,4 +1,11 @@
-async function generateRun2AIReport(activityId) {
+async function generateRun2AIReport(
+  activityId,
+  subjective = {
+    rpe: null,
+    feeling: "",
+    skipped: true
+  }
+) {
   console.log("[Run2AI] 開始整理報告");
 
   const csrfToken = getCsrfToken();
@@ -45,7 +52,8 @@ async function generateRun2AIReport(activityId) {
     laps,
     weather,
     computedMetrics,
-    recovery
+    recovery,
+    subjective
   );
 
   return {
@@ -54,6 +62,7 @@ async function generateRun2AIReport(activityId) {
     weather,
     computedMetrics,
     recovery,
+    subjective,
     markdown
   };
 }

@@ -11,6 +11,19 @@ function buildActivityMarkdown(activity) {
 `;
 }
 
+function buildSubjectiveMarkdown(subjective) {
+    if (!subjective) {
+        return "";
+    }
+
+    return `# USER_SUBJECTIVE
+
+## 主觀感受
+
+RPE：${subjective.rpe ?? "未填寫"}
+
+體感描述：${subjective.feeling || "未填寫"}`;
+}
 
 function buildWeatherMarkdown(weather) {
     if (!weather) {
@@ -462,10 +475,12 @@ function buildMarkdown(
     laps,
     weather,
     computedMetrics,
-    recovery
+    recovery,
+    subjective
 ) {
     return [
         buildActivityMarkdown(activity),
+        buildSubjectiveMarkdown(subjective),
         buildWeatherMarkdown(weather),
         "---",
         buildMetricsMarkdown(activity),

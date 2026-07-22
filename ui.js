@@ -1,5 +1,197 @@
 console.log("[Run2AI] ui.js 已載入");
 
+
+// =====================================
+// Subjective Input
+// =====================================
+
+/**
+ * 顯示主觀感受輸入視窗。
+ *
+ * 回傳值：
+ *
+ * 使用者按下「整理報告」：
+ * {
+ *   rpe: 4,
+ *   feeling: "今天前段很輕鬆。",
+ *   skipped: false
+ * }
+ *
+ * 使用者按下「跳過」：
+ * {
+ *   rpe: null,
+ *   feeling: "",
+ *   skipped: true
+ * }
+ *
+ * 使用者按下「取消」：
+ * null
+ */
+function showSubjectiveInput() {
+  return new Promise(resolve => {
+    document.getElementById("run2ai-overlay")?.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "run2ai-overlay";
+
+    const panel = document.createElement("div");
+    panel.id = "run2ai-panel";
+
+    const title = document.createElement("h2");
+    title.textContent = "主觀感受";
+
+    const description = document.createElement("p");
+    description.textContent =
+      "請先記錄當下最真實的感受，再整理 Garmin 數據。";
+
+    // ---------------------------------
+    // RPE
+    // ---------------------------------
+
+    const rpeLabel = document.createElement("label");
+    rpeLabel.htmlFor = "run2ai-rpe";
+    rpeLabel.textContent = "RPE（1–10）";
+
+    const rpeSelect = document.createElement("select");
+    rpeSelect.id = "run2ai-rpe";
+
+    const emptyOption = document.createElement("option");
+    emptyOption.value = "";
+    emptyOption.textContent = "請選擇";
+    rpeSelect.appendChild(emptyOption);
+
+    for (let value = 1; value <= 10; value += 1) {
+      const option = document.createElement("option");
+
+      option.value = String(value);
+      option.textContent = String(value);
+
+      rpeSelect.appendChild(option);
+    }
+
+    // ---------------------------------
+    // Feeling
+    // ---------------------------------
+
+    const feelingLabel = document.createElement("label");
+    feelingLabel.htmlFor = "run2ai-feeling";
+    feelingLabel.textContent = "今天跑起來如何？";
+
+    const feelingInput = document.createElement("textarea");
+    feelingInput.id = "run2ai-feeling";
+    feelingInput.rows = 5;
+    feelingInput.placeholder =
+      "例如：今天前段很輕鬆，後段開始覺得有點熱。";
+
+    // ---------------------------------
+    // Validation message
+    // ---------------------------------
+
+    const validationMessage = document.createElement("p");
+    validationMessage.id = "run2ai-validation-message";
+    validationMessage.hidden = true;
+
+    // ---------------------------------
+    // Buttons
+    // ---------------------------------
+
+    const cancelButton = document.createElement("button");
+    cancelButton.id = "run2ai-cancel-button";
+    cancelButton.type = "button";
+    cancelButton.textContent = "取消";
+
+    const skipButton = document.createElement("button");
+    skipButton.id = "run2ai-skip-button";
+    skipButton.type = "button";
+    skipButton.textContent = "跳過";
+
+    const submitButton = document.createElement("button");
+    submitButton.id = "run2ai-submit-button";
+    submitButton.type = "button";
+    submitButton.textContent = "整理報告";
+
+    const buttonArea = document.createElement("div");
+    buttonArea.id = "run2ai-button-area";
+
+    buttonArea.append(
+      cancelButton,
+      skipButton,
+      submitButton
+    );
+
+    // ---------------------------------
+    // Events
+    // ---------------------------------
+
+    cancelButton.addEventListener("click", () => {
+      overlay.remove();
+      resolve(null);
+    });
+
+    skipButton.addEventListener("click", () => {
+      overlay.remove();
+
+      resolve({
+        rpe: null,
+        feeling: "",
+        skipped: true
+      });
+    });
+
+    submitButton.addEventListener("click", () => {
+      const rpeText = rpeSelect.value;
+      const feeling = feelingInput.value.trim();
+
+      /*
+       * 允許其中一項留空，但若兩項都沒有填，
+       * 引導使用者直接使用「跳過」。
+       */
+      if (!rpeText && !feeling) {
+        validationMessage.textContent =
+          "尚未填寫內容；若不想填寫，請按「跳過」。";
+
+        validationMessage.hidden = false;
+        return;
+      }
+
+      const rpe =
+        rpeText === ""
+          ? null
+          : Number(rpeText);
+
+      overlay.remove();
+
+      resolve({
+        rpe,
+        feeling,
+        skipped: false
+      });
+    });
+
+    /*
+     * 點擊背景不直接關閉，
+     * 避免跑者已輸入的心得不小心消失。
+     */
+
+    panel.append(
+      title,
+      description,
+      rpeLabel,
+      rpeSelect,
+      feelingLabel,
+      feelingInput,
+      validationMessage,
+      buttonArea
+    );
+
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+
+    rpeSelect.focus();
+  });
+}
+
+
 // =====================================
 // Report Preview
 // =====================================
@@ -28,7 +220,9 @@ function showReportPreview(markdown) {
 
   copyButton.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(preview.value);
+      await navigator.clipboard.writeText(
+        preview.value
+      );
 
       copyButton.textContent = "已複製";
 
@@ -36,7 +230,10 @@ function showReportPreview(markdown) {
         copyButton.textContent = "複製 Markdown";
       }, 1500);
     } catch (error) {
-      console.error("[Run2AI] 複製失敗：", error);
+      console.error(
+        "[Run2AI] 複製失敗：",
+        error
+      );
 
       preview.focus();
       preview.select();
@@ -56,13 +253,21 @@ function showReportPreview(markdown) {
 
   const buttonArea = document.createElement("div");
   buttonArea.id = "run2ai-button-area";
-  buttonArea.append(copyButton, closeButton);
 
-  panel.append(title, preview, buttonArea);
+  buttonArea.append(
+    copyButton,
+    closeButton
+  );
+
+  panel.append(
+    title,
+    preview,
+    buttonArea
+  );
+
   overlay.appendChild(panel);
   document.body.appendChild(overlay);
 
-  // 點擊黑色背景時關閉視窗
   overlay.addEventListener("click", event => {
     if (event.target === overlay) {
       overlay.remove();
@@ -81,9 +286,14 @@ function showRun2AIError(error) {
       ? error.message
       : "發生未知錯誤";
 
-  console.error("[Run2AI] 報告產生失敗：", error);
+  console.error(
+    "[Run2AI] 報告產生失敗：",
+    error
+  );
 
-  window.alert(`報告產生失敗：${message}`);
+  window.alert(
+    `報告產生失敗：${message}`
+  );
 }
 
 
@@ -97,7 +307,6 @@ function createRun2AIButton() {
   try {
     activityId = getActivityId();
   } catch (error) {
-    // 目前不是 Garmin 活動詳細頁，不建立按鈕
     return;
   }
 
@@ -105,7 +314,9 @@ function createRun2AIButton() {
     return;
   }
 
-  if (document.getElementById("run2ai-button")) {
+  if (
+    document.getElementById("run2ai-button")
+  ) {
     return;
   }
 
@@ -118,26 +329,55 @@ function createRun2AIButton() {
   button.addEventListener("click", async () => {
     try {
       button.disabled = true;
-      button.textContent = "正在整理…";
+      button.textContent = "等待輸入…";
 
       /*
-       * generateRun2AIReport() 來自 main.js
-       * getActivityId() 來自 page-data.js
+       * 先取得主觀感受，
+       * 此時尚未顯示或整理 Garmin 數據。
        */
-      const currentActivityId = getActivityId();
+      const subjective =
+        await showSubjectiveInput();
 
-      const result =
-        await generateRun2AIReport(currentActivityId);
-
-      if (!result || typeof result.markdown !== "string") {
-        throw new Error("報告內容產生失敗");
+      /*
+       * 使用者按下取消，不產生報告。
+       */
+      if (subjective === null) {
+        return;
       }
 
-      showReportPreview(result.markdown);
+      button.textContent = "正在整理…";
+
+      const currentActivityId =
+        getActivityId();
+
+      /*
+       * subjective 將在下一步交給 main.js。
+       */
+      const result =
+        await generateRun2AIReport(
+          currentActivityId,
+          subjective
+        );
+
+      if (
+        !result ||
+        typeof result.markdown !== "string"
+      ) {
+        throw new Error(
+          "報告內容產生失敗"
+        );
+      }
+
+      showReportPreview(
+        result.markdown
+      );
 
       console.log(
-        "[Run2AI] 報告產生完成，活動 ID：",
-        currentActivityId
+        "[Run2AI] 報告產生完成：",
+        {
+          activityId: currentActivityId,
+          subjective
+        }
       );
     } catch (error) {
       showRun2AIError(error);
@@ -168,8 +408,13 @@ function handleRun2AIPageChange() {
   if (currentUrl !== lastRun2AIUrl) {
     lastRun2AIUrl = currentUrl;
 
-    document.getElementById("run2ai-button")?.remove();
-    document.getElementById("run2ai-overlay")?.remove();
+    document
+      .getElementById("run2ai-button")
+      ?.remove();
+
+    document
+      .getElementById("run2ai-overlay")
+      ?.remove();
   }
 
   createRun2AIButton();
