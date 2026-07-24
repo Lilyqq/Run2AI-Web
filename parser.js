@@ -140,7 +140,21 @@ function parseActivity(rawActivity, activityId) {
 
 
 function parseLaps(rawLaps) {
-    return rawLaps.map((lap, index) => ({
+
+    let cumulativeDuration = 0;
+
+    return rawLaps.map((lap, index) => {
+
+        const lapDuration =
+            lap.elapsedDuration ??
+            lap.duration ??
+            null;
+
+        if (Number.isFinite(lapDuration)) {
+            cumulativeDuration += lapDuration;
+        }
+
+        return {
         lapNumber:
             lap.lapIndex ??
             lap.lapNumber ??
@@ -150,14 +164,20 @@ function parseLaps(rawLaps) {
             lap.distance ??
             null,
 
-        durationSeconds:
-            lap.duration ??
-            lap.elapsedDuration ??
+        durationSeconds: lapDuration,
+
+        movingDurationSeconds:
+            lap.movingDuration ??
+            null,
+
+        averageMovingSpeedMetersPerSecond:
+            lap.averageMovingSpeed ??
             null,
 
         cumulativeDurationSeconds:
-            lap.cumulativeDuration ??
-            null,
+            Number.isFinite(lapDuration)
+                ? cumulativeDuration
+                : null,
 
         averageSpeedMetersPerSecond:
             lap.averageSpeed ??
@@ -186,8 +206,42 @@ function parseLaps(rawLaps) {
 
         maximumPowerWatts:
             lap.maxPower ??
+            null,
+
+        normalizedPowerWatts:
+            lap.normalizedPower ??
+            null,
+
+        averageCadence:
+            lap.averageRunCadence ??
+            null,
+
+        maximumCadence:
+            lap.maxRunCadence ??
+            null,
+
+        averageStrideLengthCm:
+            lap.strideLength ??
+            null,
+
+        averageGroundContactTimeMs:
+            lap.groundContactTime ??
+            null,
+
+        averageVerticalOscillationCm:
+            lap.verticalOscillation ??
+            null,
+
+        averageVerticalRatio:
+            lap.verticalRatio ??
+            null,
+
+        averageGradeAdjustedSpeedMetersPerSecond:
+            lap.avgGradeAdjustedSpeed ??
             null
-    }));
+
+        };
+    });
 }
 
 

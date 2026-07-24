@@ -304,8 +304,8 @@ function buildLapMarkdown(laps) {
         "",
         "## 計圈資料",
         "",
-        "| 計圈 | 時間 | 距離(km) | 平均配速 | 平均心率 | 最大心率 | 平均功率 | 最大功率 |",
-        "|---:|---:|---:|---:|---:|---:|---:|---:|"
+        "| 計圈 | 時間 | 累計時間 | 距離(km) | 平均配速分/公里 | 平均坡度校正配速分/公里 | 平均心率bpm | 最大HR | 總爬升 | 總下降 | 平均功率 | 最大功率 | NP | 平均步頻 | 最大步頻 | 步幅(cm) | GCT(ms) | VO(cm) | VR(%) |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
     ];
 
     laps.forEach((lap, index) => {
@@ -320,15 +320,36 @@ function buildLapMarkdown(laps) {
                 ? formatPace(lap.averageSpeedMetersPerSecond)
                 : "N/A";
 
+        const gap =
+            Number.isFinite(
+                lap.averageGradeAdjustedSpeedMetersPerSecond
+            ) &&
+            lap.averageGradeAdjustedSpeedMetersPerSecond > 0
+                ? formatPace(
+                    lap.averageGradeAdjustedSpeedMetersPerSecond
+                )
+                : "N/A";
+
         lines.push(
             `| ${lap.lapNumber ?? index + 1} | ` +
             `${formatDuration(lap.durationSeconds)} | ` +
+            `${formatDuration(lap.cumulativeDurationSeconds)} | ` +
             `${formatNumber(distanceKm, 2)} | ` +
             `${averagePace} | ` +
+            `${gap} | ` +
             `${formatNumber(lap.averageHeartRate)} | ` +
             `${formatNumber(lap.maximumHeartRate)} | ` +
+            `${formatNumber(lap.elevationGainMeters)} | ` +
+            `${formatNumber(lap.elevationLossMeters)} | ` +
             `${formatNumber(lap.averagePowerWatts)} | ` +
-            `${formatNumber(lap.maximumPowerWatts)} |`
+            `${formatNumber(lap.maximumPowerWatts)} | ` +
+            `${formatNumber(lap.normalizedPowerWatts)} | ` +
+            `${formatNumber(lap.averageCadence, 1)} | ` +
+            `${formatNumber(lap.maximumCadence)} | ` +
+            `${formatNumber(lap.averageStrideLengthCm, 1)} | ` +
+            `${formatNumber(lap.averageGroundContactTimeMs, 1)} | ` +
+            `${formatNumber(lap.averageVerticalOscillationCm, 1)} | ` +
+            `${formatNumber(lap.averageVerticalRatio, 1)} |`
         );
     });
 
